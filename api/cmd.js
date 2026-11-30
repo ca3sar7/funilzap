@@ -1,8 +1,10 @@
 // Chamado pelo CELULAR: enfileira um comando para a extensão.
+// Tipos: run (dispara funil), send (mensagem digitada), toggle (gatilhos), stopall.
 const { redis, guard } = require('./_lib');
 const crypto = require('crypto');
 
 const str = (v, n) => String(v == null ? '' : v).slice(0, n);
+const CHAT_RE = /^[\w.+\-]{3,50}@(c\.us|lid|g\.us)$/;
 
 module.exports = async (req, res) => {
   if (!guard(req, res)) return;
@@ -14,7 +16,12 @@ module.exports = async (req, res) => {
       cmd.funnelId = str(b.funnelId, 40);
       cmd.chatId = str(b.chatId, 64);
       cmd.name = str(b.name, 60);
-      if (!cmd.funnelId || !/^[\w.+\-]{3,50}@(c\.us|lid|g\.us)$/.test(cmd.chatId)) return res.status(400).json({ error: 'Comando inválido' });
+      if (!cmd.funnelId || !CHAT_RE.test(cmd.chatId)) return res.status(400).json({ error: 'Comando inválido' });
+    } else if (cmd.type === 'send') {
+      cmd.chatId = str(b.chatId, 64);
+      cmd.name = str(b.name, 60);
+      cmd.text = str(b.text, 4000).trim();
+      if (!cmd.text || !CHAT_RE.test(cmd.chatId)) return res.status(400).json({ error: 'Mensagem inválida' });
     } else if (cmd.type === 'toggle') {
       cmd.enabled = !!b.enabled;
     } else if (cmd.type !== 'stopall') {

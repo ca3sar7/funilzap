@@ -19,3 +19,17 @@ Painel para o celular: vê as mensagens que chegam, o que os gatilhos fizeram, l
 - O PC precisa estar ligado, com o Chrome aberto e o WhatsApp Web logado. Se a aba ficar em segundo plano, o Chrome pode atrasar a sincronização em até ~1 min.
 - Não há notificação push: o app mostra as novidades quando está aberto (e o contador no título).
 - Grupos não aparecem na lista.
+
+## Chat: escrever mensagens pelo celular
+Além de disparar funis, dá para digitar e enviar texto livre para uma conversa. O celular chama `POST /api/cmd` com:
+
+```json
+{ "type": "send", "chatId": "5551999999999@c.us", "name": "Maria", "text": "Oi, tudo bem?" }
+```
+
+A extensão recebe esse comando em `commands` na resposta de `/api/sync` (junto com `run`, `toggle` e `stopall`) e precisa:
+1. Enviar `text` para `chatId` pelo WhatsApp Web.
+2. Opcional, mas recomendado: devolver o resultado no próximo `sync`, dentro de `events`:
+   `{ "k": "sent", "ref": "<id do comando>", "t": 1700000000000, "bad": false }` (`bad: true` se falhou).
+
+Sem o passo 2, a mensagem fica como "Na fila do PC" no celular e vira "Expirou" depois de 5 min. Com ele, vira "Enviado" ou "Não enviou". O mesmo vale para os funis disparados dentro da conversa.
