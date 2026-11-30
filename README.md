@@ -1,0 +1,21 @@
+# FunilZap Celular (Vercel + Upstash)
+
+Painel para o celular: vê as mensagens que chegam, o que os gatilhos fizeram, liga/desliga os gatilhos e dispara seus funis.
+
+## Publicar (≈10 minutos)
+1. **Vercel:** instale a CLI (`npm i -g vercel`), abra um terminal nesta pasta e rode `vercel` (aceite os padrões; é um projeto sem framework). Depois `vercel --prod`.
+2. **Banco (gratuito):** no painel da Vercel → seu projeto → **Storage** → **Create** → **Upstash for Redis** (plano Free) → conecte ao projeto. Isso cria as variáveis `KV_REST_API_URL` e `KV_REST_API_TOKEN` (ou `UPSTASH_REDIS_REST_*`) sozinho.
+3. **Chave:** em **Settings → Environment Variables**, crie `ZF_KEY` com uma senha longa (mín. 12 caracteres). Dica: na extensão, *Ajustes → Controle pelo celular → Gerar chave* cria uma e copia.
+4. **Redeploy:** `vercel --prod` de novo (para as variáveis valerem).
+5. **Extensão:** *Ajustes → Controle pelo celular*: cole o endereço (`https://seu-projeto.vercel.app`) e a chave, e ligue.
+6. **Celular:** toque em **Copiar link do celular**, envie para você mesmo, abra no celular e use **Adicionar à Tela de Início** (iPhone: Compartilhar → Adicionar; Android: menu → Instalar app).
+
+## Como funciona
+- A extensão sincroniza a cada **3 s** quando o app do celular está aberto e a cada **30 s** quando não está (poupa o plano grátis do Upstash).
+- Mensagens e eventos ficam guardados por até **24 h** (máx. 200). Comandos não executados em 5 min expiram.
+- Tudo é protegido pela `ZF_KEY` (cabeçalho `x-zf-key`). Sem a chave, o servidor responde 401.
+
+## Limites
+- O PC precisa estar ligado, com o Chrome aberto e o WhatsApp Web logado. Se a aba ficar em segundo plano, o Chrome pode atrasar a sincronização em até ~1 min.
+- Não há notificação push: o app mostra as novidades quando está aberto (e o contador no título).
+- Grupos não aparecem na lista.
