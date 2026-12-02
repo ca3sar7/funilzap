@@ -210,6 +210,8 @@ const label = (c) => c.name || fmtPhone(c.phone) || 'Número indisponível';
 const ini = (c) => { const ch = (c.name || '').trim()[0] || ''; return /\p{L}/u.test(ch) ? ch.toUpperCase() : '#'; };
 const KL = { image: 'Imagem', video: 'Vídeo', ptt: 'Áudio', audio: 'Áudio', document: 'Documento', sticker: 'Figurinha', location: 'Localização', vcard: 'Contato', multi_vcard: 'Contatos' };
 const AUD = ['ptt', 'audio'];
+const NEED = '2.6.1';
+const vOld = (v) => { const a = String(v || '0').split('.').map(Number), b = NEED.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((a[i] || 0) !== b[i]) return (a[i] || 0) < b[i]; } return false; };
 const fmtClock = (s) => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const online = () => { const s = data && data.state; return !!(s && data.now - s.seen < 75000); };
 
@@ -243,6 +245,8 @@ function render() {
   document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === tab));
   const jobs = (s && s.jobs) || [];
   let h = '';
+  const old = data && online() && s && vOld(s.v);
+  if (old) h += `<div class="note">A extensão no PC está na versão ${esc(s.v || 'antiga')}. Áudio e número real só funcionam na ${NEED}: atualize e recarregue o WhatsApp Web.</div>`;
   if (data && !online()) h += `<div class="note">${s ? 'O PC está sem sinal há ' + ago(s.seen) + '. O Chrome pode estar fechado ou com a aba em segundo plano.' : 'Aguardando a extensão conectar.'}</div>`;
   if (s) {
     h += `<div class="card"><div class="row"><div class="t"><b>Gatilhos automáticos</b><div class="sub">${s.triggers ? 'Ligados, respondendo sozinho' : 'Desligados'}</div></div><button class="sw" id="sw" role="switch" aria-checked="${!!s.triggers}" aria-label="Gatilhos automáticos"></button></div>`;
@@ -327,9 +331,14 @@ let openName = '', openPhone = '', lastThread = '';
 /* ---------- áudio: player com onda, duração e progresso ---------- */
 function audioHTML(m) {
   const a = m.aud || {}, id = a.id || '', dur = a.dur || 0;
-  const peaks = a.peaks && a.peaks.length ? a.peaks : Array(40).fill(25);
+  if (!id) { // sem arquivo: mostra o motivo em vez de um player morto
+    const why = !m.aud ? 'Áudio recebido antes da atualização da extensão' : a.err && a.err !== 1 ? 'Não consegui baixar: ' + a.err : 'Áudio indisponível';
+    return `<div class="b in"><span class="kl">Áudio${dur ? ' · ' + fmtClock(dur) : ''}</span>${esc(why)}<time>${hhmm(m.t)}</time></div>`;
+  }
+  const seed = [...id].reduce((s, ch) => s + ch.charCodeAt(0), 0);
+  const peaks = a.peaks && a.peaks.length ? a.peaks : Array.from({ length: 40 }, (_, i) => 25 + Math.abs(Math.sin(i * 1.7 + seed)) * 60);
   const bars = peaks.map((p) => `<i style="height:${Math.max(12, p)}%"></i>`).join('');
-  const key = id || 'x' + m.t;
+  const key = id;
   return `<div class="b in au" data-aid="${esc(key)}" data-ok="${id ? 1 : 0}" data-dur="${dur}"><button class="pl" ${id ? '' : 'disabled'} aria-label="${id ? 'Tocar áudio' : 'Áudio indisponível'}"><span><svg class="i"><use href="#i-play"/></svg></span></button><div class="wv" role="slider" aria-label="Progresso do áudio">${bars}</div><span class="tm">${fmtClock(dur)}</span></div>`;
 }
 const blobs = new Map(), inflight = new Map(), failed = new Set();
