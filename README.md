@@ -33,3 +33,6 @@ A extensão recebe esse comando em `commands` na resposta de `/api/sync` (junto 
    `{ "k": "sent", "ref": "<id do comando>", "t": 1700000000000, "bad": false }` (`bad: true` se falhou).
 
 Sem o passo 2, a mensagem fica como "Na fila do PC" no celular e vira "Expirou" depois de 5 min. Com ele, vira "Enviado" ou "Não enviou". O mesmo vale para os funis disparados dentro da conversa.
+
+## Áudios recebidos
+A extensão baixa o áudio do WhatsApp Web, converte para WAV e envia em pedaços para `POST /api/audio`. O celular baixa o arquivo com `GET /api/audio?id=...` (cabeçalho `x-zf-key`) e toca no player da conversa. Os arquivos ficam 24 h no Redis. Áudios com mais de 3 minutos não são enviados.

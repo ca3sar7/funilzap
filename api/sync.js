@@ -13,7 +13,7 @@ module.exports = async (req, res) => {
 
     const cmds = [];
     if (events.length) {
-      cmds.push(['LPUSH', 'zf:events', ...events.map((e) => JSON.stringify(e).slice(0, 1200))], ['LTRIM', 'zf:events', 0, 199], ['EXPIRE', 'zf:events', DAY]);
+      cmds.push(['LPUSH', 'zf:events', ...events.map((e) => JSON.stringify(e).slice(0, 2000))], ['LTRIM', 'zf:events', 0, 199], ['EXPIRE', 'zf:events', DAY]);
     }
     cmds.push(['SET', 'zf:state', JSON.stringify(state).slice(0, 20000), 'EX', DAY]);
     cmds.push(['EXISTS', 'zf:phone']);

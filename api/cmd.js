@@ -16,10 +16,12 @@ module.exports = async (req, res) => {
       cmd.funnelId = str(b.funnelId, 40);
       cmd.chatId = str(b.chatId, 64);
       cmd.name = str(b.name, 60);
+      cmd.phone = str(b.phone, 20).replace(/\D/g, '');
       if (!cmd.funnelId || !CHAT_RE.test(cmd.chatId)) return res.status(400).json({ error: 'Comando inválido' });
     } else if (cmd.type === 'send') {
       cmd.chatId = str(b.chatId, 64);
       cmd.name = str(b.name, 60);
+      cmd.phone = str(b.phone, 20).replace(/\D/g, '');
       cmd.text = str(b.text, 4000).trim();
       if (!cmd.text || !CHAT_RE.test(cmd.chatId)) return res.status(400).json({ error: 'Mensagem inválida' });
     } else if (cmd.type === 'toggle') {

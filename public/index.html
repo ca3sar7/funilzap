@@ -78,9 +78,21 @@ nav.tabs .n{font-family:var(--mono);color:var(--acc)}
 .ch{flex:none;display:flex;align-items:center;gap:12px;padding:env(safe-area-inset-top) 12px 0 4px;border-bottom:1px solid var(--hair);background:var(--bg)}
 .ch .bar{height:56px;display:flex;align-items:center;gap:8px;width:100%;max-width:640px;margin:0 auto}
 .ib{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--t2);flex:none;transition:background-color .15s var(--ease)}.ib:active{background:var(--raise)}
-.ch .t{min-width:0;flex:1}.ch b{font-weight:500;display:block;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ch .sub{font-size:12px;line-height:16px;font-family:var(--mono);color:var(--t3)}
+.ch .t{min-width:0;flex:1}.ch b{font-weight:500;display:block;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ch .sub{font-size:12px;line-height:16px;font-family:var(--mono);color:var(--t3);user-select:text;-webkit-user-select:text}
 #thread{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px 20px;display:flex;flex-direction:column;gap:4px}
-#thread>*{width:100%;max-width:640px;margin-left:auto;margin-right:auto;display:flex;flex-direction:column}
+.tin{width:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:4px}
+[hidden]{display:none!important}
+.kl{display:block;font-size:12px;line-height:16px;color:var(--t3);margin-bottom:2px}
+.au{width:min(280px,82%);display:flex;flex-direction:row;align-items:center;gap:8px;padding:6px 12px 6px 6px;white-space:normal}
+.au .pl{width:44px;height:44px;display:grid;place-items:center;flex:none;color:var(--on)}
+.au .pl span{width:36px;height:36px;border-radius:50%;background:var(--acc);display:grid;place-items:center}
+.au .pl svg{fill:currentColor}.au .pl svg.ld{fill:none;animation:spin .8s linear infinite}
+.au .pl:disabled{opacity:.35}
+.au .wv{flex:1;min-width:0;height:32px;display:flex;align-items:center;gap:2px;cursor:pointer}
+.au .wv i{flex:1;min-width:2px;border-radius:2px;background:var(--t3);opacity:.45;transition:opacity .15s var(--ease),background-color .15s var(--ease)}
+.au .wv i.p{background:var(--acc);opacity:1}
+.au .tm{font:400 12px/16px var(--mono);color:var(--t2);flex:none;min-width:34px;text-align:right}
+@keyframes spin{to{transform:rotate(360deg)}}
 .b{max-width:82%;padding:8px 12px;border-radius:16px;word-break:break-word;white-space:pre-wrap;width:fit-content}
 .b time{display:block;font:400 11px/16px var(--mono);margin-top:2px;opacity:.7}
 .b.in{background:var(--card);box-shadow:inset 0 0 0 1px var(--hair);border-bottom-left-radius:4px;align-self:flex-start}
@@ -129,6 +141,10 @@ button.ss{text-align:right}
 <symbol id="i-send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol>
 <symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></symbol>
 <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+<symbol id="i-loader" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
 </svg>
 
 <header class="top"><div class="in"><span class="logo">FunilZap</span><span class="pc"><span class="dot" id="dot"></span><span id="stt">Conectando</span></span></div></header>
@@ -143,6 +159,7 @@ button.ss{text-align:right}
     <button class="ib" id="back" aria-label="Voltar"><svg class="i"><use href="#i-back"/></svg></button>
     <div class="av" id="cav"></div>
     <div class="t"><b id="cname"></b><span class="sub" id="csub"></span></div>
+    <button class="ib" id="cp" aria-label="Copiar número" hidden><svg class="i"><use href="#i-copy"/></svg></button>
   </div></div>
   <div id="thread" role="log" aria-live="polite"></div>
   <div id="hint"></div>
@@ -182,17 +199,30 @@ async function api(path, body) {
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); }
 const ago = (t) => { const s = Math.max(0, (Date.now() - t) / 1000); return s < 60 ? 'agora' : s < 3600 ? Math.floor(s / 60) + ' min' : s < 86400 ? Math.floor(s / 3600) + ' h' : Math.floor(s / 86400) + ' d'; };
 const hhmm = (t) => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-const label = (c) => c.name || '+' + (c.chatId || '').split('@')[0];
+const digits = (s) => String(s || '').replace(/\D/g, '');
+function fmtPhone(d) {
+  d = digits(d);
+  if (!d) return '';
+  if (d.startsWith('55') && (d.length === 13 || d.length === 12)) { const l = d.slice(4); return `+55 ${d.slice(2, 4)} ${l.slice(0, l.length - 4)}-${l.slice(-4)}`; }
+  return '+' + d;
+}
+const label = (c) => c.name || fmtPhone(c.phone) || 'Número indisponível';
+const ini = (c) => { const ch = (c.name || '').trim()[0] || ''; return /\p{L}/u.test(ch) ? ch.toUpperCase() : '#'; };
+const KL = { image: 'Imagem', video: 'Vídeo', ptt: 'Áudio', audio: 'Áudio', document: 'Documento', sticker: 'Figurinha', location: 'Localização', vcard: 'Contato', multi_vcard: 'Contatos' };
+const AUD = ['ptt', 'audio'];
+const fmtClock = (s) => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const online = () => { const s = data && data.state; return !!(s && data.now - s.seen < 75000); };
 
 function chats() {
   const m = new Map();
   for (const e of (data.events || []).filter((x) => x.k === 'msg')) { // do mais novo para o mais antigo
-    const c = m.get(e.chatId) || { chatId: e.chatId, name: e.name, last: e, msgs: [], unread: 0 };
+    const c = m.get(e.chatId) || { chatId: e.chatId, name: e.name, phone: '', last: e, msgs: [], unread: 0 };
     c.msgs.push(e); if (!c.name && e.name) c.name = e.name;
+    if (!c.phone && e.phone) c.phone = e.phone;
     if (e.t > (seen[e.chatId] || 0)) c.unread++;
     m.set(e.chatId, c);
   }
+  for (const c of m.values()) if (!c.phone && /@c\.us$/.test(c.chatId)) c.phone = c.chatId.split('@')[0];
   return [...m.values()];
 }
 
@@ -226,7 +256,7 @@ function render() {
   }
   if (!data) h += `<div class="empty">${esc(lastErr || 'Conectando')}</div>`;
   else if (tab === 'chats') {
-    h += list.length ? `<div class="card">${list.map((c) => `<button class="row chatrow ${c.unread ? 'new' : ''}" data-chat="${esc(c.chatId)}"><div class="av">${esc((label(c)[0] || '?').toUpperCase())}</div><div class="t"><b>${esc(label(c))}</b><div class="sub">${esc(c.last.body || '[' + (c.last.kind || 'mídia') + ']')}</div></div><div><div class="meta mono">${ago(c.last.t)}</div>${c.unread ? `<span class="un">${c.unread}</span>` : ''}</div></button>`).join('')}</div>` : `<div class="empty">Nenhuma mensagem nas últimas 24 h</div>`;
+    h += list.length ? `<div class="card">${list.map((c) => `<button class="row chatrow ${c.unread ? 'new' : ''}" data-chat="${esc(c.chatId)}"><div class="av">${esc(ini(c))}</div><div class="t"><b>${esc(label(c))}</b><div class="sub">${esc(c.last.body || KL[c.last.kind] || 'Mídia')}</div></div><div><div class="meta mono">${ago(c.last.t)}</div>${c.unread ? `<span class="un">${c.unread}</span>` : ''}</div></button>`).join('')}</div>` : `<div class="empty">Nenhuma mensagem nas últimas 24 h</div>`;
   } else {
     const acts = (data.events || []).filter((x) => x.k !== 'msg' && x.k !== 'sent');
     const ico = { trigger: 'zap', job: 'send', cmd: 'phone' };
@@ -246,38 +276,119 @@ function renderLogin() {
 }
 
 /* ---------- conversa ---------- */
-const STAT = { pending: 'Enviando', queue: 'Na fila do PC', sent: 'Enviado', fail: 'Não enviou · toque para repetir', exp: 'Expirou, o PC não respondeu' };
+const STAT = { pending: 'Enviando', run: 'Enviando pelo PC', queue: 'Na fila do PC', sent: 'Enviado', fail: 'Não enviou · toque para repetir', exp: 'Expirou, o PC não respondeu' };
 function status(o) {
   if (o.st === 'pending') return 'pending';
   if (o.st === 'fail') return 'fail';
   const ev = o.id && (data.events || []).find((e) => e.k === 'sent' && e.ref === o.id); // a extensão confirma com {k:'sent', ref:<id do comando>}
-  if (ev) return ev.bad ? 'fail' : 'sent';
+  if (ev) return ev.bad ? 'fail' : ev.st === 'run' ? 'run' : 'sent'; // 'run': funil em andamento no PC, não expira
   return Date.now() - o.t > 300000 ? 'exp' : 'queue';
 }
 function threadHTML(c) {
   const items = [...c.msgs.slice(0, 30).map((m) => ({ t: m.t, in: m })), ...(out[c.chatId] || []).map((o) => ({ t: o.t, o }))].sort((a, b) => a.t - b.t);
   if (!items.length) return '';
   return items.map((x) => {
-    if (x.in) return `<div class="b in">${esc(x.in.body || '[' + (x.in.kind || 'mídia') + ']')}<time>${hhmm(x.t)}</time></div>`;
+    if (x.in) {
+      const m = x.in;
+      if (AUD.includes(m.kind)) return audioHTML(m);
+      const kl = KL[m.kind] ? `<span class="kl">${KL[m.kind]}</span>` : '';
+      return `<div class="b in">${kl}${esc(m.body || '')}<time>${hhmm(x.t)}</time></div>`;
+    }
     const o = x.o, st = status(o);
     const body = o.kind === 'funnel' ? `<div class="fn">${ic('zap')}<span>Funil <b>${esc(o.text)}</b></span></div>` : `<div class="b out">${esc(o.text)}<time>${hhmm(o.t)}</time></div>`;
     const tag = st === 'fail' || st === 'exp' ? `<button class="ss fail" data-retry="${o.lid}">${STAT[st]}</button>` : `<span class="ss ${st}">${STAT[st]}</span>`;
     return body + tag;
   }).join('');
 }
+function fillHead(c) {
+  const ph = fmtPhone(c.phone);
+  $('#cname').textContent = label(c);
+  $('#csub').textContent = c.name ? ph || 'Número indisponível' : ph ? '' : 'O WhatsApp não revelou o número';
+  $('#cav').textContent = ini(c);
+  $('#cp').hidden = !ph;
+}
 function renderThread(force) {
-  const c = chats().find((x) => x.chatId === openId) || { chatId: openId, name: openName, msgs: [] };
+  const c = chats().find((x) => x.chatId === openId) || { chatId: openId, name: openName, phone: openPhone, msgs: [] };
+  if (c.phone) openPhone = c.phone;
+  fillHead(c);
   const th = $('#thread'), near = th.scrollHeight - th.scrollTop - th.clientHeight < 80;
-  th.innerHTML = threadHTML(c) || `<div class="empty">Nenhuma mensagem ainda</div>`;
-  if (force || near) th.scrollTop = th.scrollHeight;
+  const html = threadHTML(c) || `<div class="empty">Nenhuma mensagem ainda</div>`;
+  if (html !== lastThread) { // só redesenha se mudou: mantém o áudio tocando e o texto selecionável
+    lastThread = html;
+    th.innerHTML = `<div class="tin">${html}</div>`;
+    if (force || near) th.scrollTop = th.scrollHeight;
+    paintPlayer(); prefetchAudio();
+  }
   $('#hint').textContent = online() ? '' : 'PC sem sinal: a mensagem espera na fila por até 5 min';
   seen[openId] = Date.now(); saveSeen();
 }
-let openName = '';
+let openName = '', openPhone = '', lastThread = '';
+
+/* ---------- áudio: player com onda, duração e progresso ---------- */
+function audioHTML(m) {
+  const a = m.aud || {}, id = a.id || '', dur = a.dur || 0;
+  const peaks = a.peaks && a.peaks.length ? a.peaks : Array(40).fill(25);
+  const bars = peaks.map((p) => `<i style="height:${Math.max(12, p)}%"></i>`).join('');
+  const key = id || 'x' + m.t;
+  return `<div class="b in au" data-aid="${esc(key)}" data-ok="${id ? 1 : 0}" data-dur="${dur}"><button class="pl" ${id ? '' : 'disabled'} aria-label="${id ? 'Tocar áudio' : 'Áudio indisponível'}"><span><svg class="i"><use href="#i-play"/></svg></span></button><div class="wv" role="slider" aria-label="Progresso do áudio">${bars}</div><span class="tm">${fmtClock(dur)}</span></div>`;
+}
+const blobs = new Map(), inflight = new Map(), failed = new Set();
+let P = null; // áudio em reprodução: { aid, audio, loading }
+function loadAudio(aid) {
+  if (blobs.has(aid)) return Promise.resolve(blobs.get(aid));
+  if (inflight.has(aid)) return inflight.get(aid);
+  const p = fetch('/api/audio?id=' + encodeURIComponent(aid), { headers: { 'x-zf-key': KEY } })
+    .then(async (r) => {
+      if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'Erro ' + r.status); }
+      const u = URL.createObjectURL(await r.blob()); blobs.set(aid, u); return u;
+    })
+    .catch((e) => { failed.add(aid); throw e; })
+    .finally(() => inflight.delete(aid));
+  inflight.set(aid, p);
+  return p;
+}
+function prefetchAudio() { // baixa os últimos áudios ao abrir a conversa: o toque no play fica instantâneo
+  [...document.querySelectorAll('#thread .au[data-ok="1"]')].slice(-3).forEach((el) => {
+    const id = el.dataset.aid;
+    if (!blobs.has(id) && !failed.has(id) && (+el.dataset.dur || 0) <= 120) loadAudio(id).catch(() => {});
+  });
+}
+function paintPlayer() {
+  document.querySelectorAll('#thread .au').forEach((el) => {
+    const on = !!(P && P.aid === el.dataset.aid), a = on ? P.audio : null, dur = +el.dataset.dur || 0;
+    const playing = !!(a && !a.paused), total = (a && isFinite(a.duration) && a.duration) || dur;
+    const p = a && total ? a.currentTime / total : 0;
+    const btn = el.querySelector('.pl');
+    btn.firstChild.innerHTML = on && P.loading ? '<svg class="i ld"><use href="#i-loader"/></svg>' : `<svg class="i"><use href="#i-${playing ? 'pause' : 'play'}"/></svg>`;
+    btn.setAttribute('aria-label', playing ? 'Pausar áudio' : 'Tocar áudio');
+    const bars = el.querySelectorAll('.wv i'), n = p > 0 ? Math.max(1, Math.round(p * bars.length)) : 0;
+    bars.forEach((b, i) => b.classList.toggle('p', i < n));
+    el.querySelector('.tm').textContent = fmtClock(a && a.currentTime > 0 && !a.ended ? a.currentTime : dur);
+  });
+}
+function stopAudio() { if (P && P.audio) { try { P.audio.pause(); } catch (_) {} } P = null; paintPlayer(); }
+function startAudio(A, url) {
+  const a = new Audio(url);
+  A.audio = a; A.loading = false;
+  a.addEventListener('timeupdate', paintPlayer); a.addEventListener('play', paintPlayer); a.addEventListener('pause', paintPlayer);
+  a.addEventListener('ended', () => { if (P === A) stopAudio(); });
+  a.addEventListener('error', () => { if (P === A) { stopAudio(); toast('Não consegui tocar este áudio'); } });
+  return a.play();
+}
+function toggleAudio(aid) {
+  if (P && P.aid === aid && P.audio) { P.audio.paused ? P.audio.play().catch(() => {}) : P.audio.pause(); return; }
+  if (P && P.audio) P.audio.pause();
+  const A = (P = { aid, audio: null, loading: false }), url = blobs.get(aid);
+  if (url) { paintPlayer(); startAudio(A, url).catch(() => { if (P === A) stopAudio(); toast('Toque de novo para ouvir'); }); return; }
+  A.loading = true; paintPlayer();
+  loadAudio(aid)
+    .then((u) => P === A && startAudio(A, u).catch(() => { if (P === A) stopAudio(); toast('Áudio pronto: toque de novo para ouvir'); }))
+    .catch((e) => { if (P === A) stopAudio(); toast(e.message); });
+}
 function openChat(id, fromPop) {
   const c = chats().find((x) => x.chatId === id); if (!c) return;
-  openId = id; openName = c.name || '';
-  $('#cname').textContent = label(c); $('#csub').textContent = '+' + id.split('@')[0]; $('#cav').textContent = (label(c)[0] || '?').toUpperCase();
+  openId = id; openName = c.name || ''; openPhone = c.phone || ''; lastThread = '';
+  fillHead(c);
   $('#msg').value = ''; grow(); $('#go').disabled = true;
   $('#chat').classList.add('on'); fit();
   if (!fromPop) history.pushState({ chat: 1 }, '');
@@ -285,7 +396,7 @@ function openChat(id, fromPop) {
 }
 function closeChat(fromPop) {
   if (!openId) return;
-  openId = null; $('#chat').classList.remove('on'); $('#msg').blur(); closeSheet();
+  openId = null; lastThread = ''; stopAudio(); $('#chat').classList.remove('on'); $('#msg').blur(); closeSheet();
   if (!fromPop && history.state && history.state.chat) history.back();
   render();
 }
@@ -308,14 +419,14 @@ function fit() {
 if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
 
 async function post(o) {
-  const body = o.kind === 'funnel' ? { type: 'run', funnelId: o.fid, chatId: o.chatId, name: o.cname } : { type: 'send', chatId: o.chatId, name: o.cname, text: o.text };
+  const body = o.kind === 'funnel' ? { type: 'run', funnelId: o.fid, chatId: o.chatId, name: o.cname, phone: o.phone } : { type: 'send', chatId: o.chatId, name: o.cname, phone: o.phone, text: o.text };
   o.st = 'pending'; o.t = Date.now(); renderThread(true);
   try { const r = await api('/api/cmd', body); o.id = r.id; o.st = 'queue'; setTimeout(poll, 1500); }
   catch (e) { o.st = 'fail'; toast('Falhou: ' + e.message); }
   saveOut(); renderThread(true);
 }
 function queue(partial) {
-  const o = { lid: Math.random().toString(36).slice(2, 9), chatId: openId, cname: openName, ...partial };
+  const o = { lid: Math.random().toString(36).slice(2, 9), chatId: openId, cname: openName, phone: openPhone, ...partial };
   (out[openId] = out[openId] || []).push(o); post(o);
 }
 function sendText() {
@@ -324,9 +435,22 @@ function sendText() {
   queue({ kind: 'text', text });
 }
 $('#thread').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-retry]'); if (!b) return;
-  const o = (out[openId] || []).find((x) => x.lid === b.dataset.retry); if (o) post(o);
+  const b = e.target.closest('[data-retry]');
+  if (b) { const o = (out[openId] || []).find((x) => x.lid === b.dataset.retry); if (o) post(o); return; }
+  const au = e.target.closest('.au');
+  if (!au || au.dataset.ok !== '1') return;
+  const wv = e.target.closest('.wv');
+  if (wv && P && P.aid === au.dataset.aid && P.audio) { // toque na onda: pula para aquele ponto
+    const r = wv.getBoundingClientRect(), total = (isFinite(P.audio.duration) && P.audio.duration) || +au.dataset.dur;
+    P.audio.currentTime = total * Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); paintPlayer(); return;
+  }
+  toggleAudio(au.dataset.aid);
 });
+$('#cp').onclick = async () => {
+  const t = fmtPhone(openPhone); if (!t) return;
+  try { await navigator.clipboard.writeText(t); } catch (_) { const ta = document.createElement('textarea'); ta.value = t; document.body.append(ta); ta.select(); try { document.execCommand('copy'); } catch (_) {} ta.remove(); }
+  toast('Número copiado: ' + t);
+};
 
 /* ---------- funis ---------- */
 function openSheet() {
@@ -334,7 +458,7 @@ function openSheet() {
   pick = null; drawSheet(fs); $('#sheet').classList.add('on');
 }
 function drawSheet(fs) {
-  const name = esc(label({ name: openName, chatId: openId }));
+  const name = esc(label({ name: openName, phone: openPhone }));
   $('#box').innerHTML = `<h2>Disparar funil</h2><div class="sub">para ${name}</div><div class="card">${fs.length ? fs.map((f) => `<div data-f="${esc(f.id)}">${pick === f.id ? '' : '<button class="row" style="border-top:1px solid var(--hair)">'}${pick === f.id ? `<div class="row" style="border-top:1px solid var(--hair)">` : ''}<span class="fd" style="background:${esc(f.color)}"></span><div class="t"><b>${esc(f.name)}</b><div class="sub mono">${f.steps} etapa${f.steps == 1 ? '' : 's'}</div></div>${pick === f.id ? '</div>' : '</button>'}${pick === f.id ? `<div class="ask"><button class="btn pri" data-go>Enviar</button><button class="btn sec" data-no>Cancelar</button></div>` : ''}</div>`).join('') : '<div class="empty">Nenhum funil encontrado</div>'}</div>`;
   document.querySelectorAll('#box [data-f] > button.row').forEach((r) => (r.onclick = () => { pick = r.parentNode.dataset.f; drawSheet(fs); }));
   const go = $('#box [data-go]'), no = $('#box [data-no]');
